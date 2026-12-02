@@ -170,3 +170,22 @@ class UserEntity(User):
                     updated=True
         return updated
 
+@entities_registry.mapped
+@dataclass
+class TraderEntity(UserEntity):
+    """交易員實體（funlab-auth#9 / kanban t_dcd2c393）
+
+    正式庫 role='trader' 行（user id=6，Deploy-ADR070-UI-P6 核准範圍③）
+    因判別值未註冊，一經 ORM 載入即 AssertionError 令全站 500；
+    照 finfun-core ManagerEntity 形制補註冊，單表繼承免新表免 migration。
+
+    落點時序論證：本檔為 auth 插件（entry-point AuthView→view.py→本檔）
+    啟動必載模組，註冊先於任何 ORM user 查詢；finfun-core entity 屬
+    lazy import，落彼處有「先查 user 即炸」窗口，故釘本檔。
+    """
+    __sa_dataclass_metadata_key__ = 'sa'
+
+    __mapper_args__ = {
+        "polymorphic_identity": "trader",
+    }
+
